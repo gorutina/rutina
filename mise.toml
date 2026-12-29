@@ -1,0 +1,33 @@
+[tools]
+go = "1.26"
+golangci-lint = "2"
+goreleaser = "2"
+
+[tasks.rutina]
+alias = ["r"]
+dir = "{{ cwd }}"
+run = "go run github.com/gorutina/rutina"
+
+[tasks.rutina-run]
+alias = ["rr"]
+quiet = true
+run = "mise -C {{ cwd }} rutina run"
+
+[tasks.watch]
+usage = '''
+arg "<path>"
+'''
+run = "go tool air -build.cmd=\"mise run generate && go build -o ${usage_path:-'./tmp/rutina'} .\""
+
+[tasks.build]
+run = "go build '-ldflags=-s -w' -trimpath -o ./bin/rutina github.com/gorutina/rutina"
+
+[tasks.generate]
+alias = ["gen", "g"]
+run = "go generate ./... && cd ./.github/readme && go generate ./..."
+
+[tasks.install-hooks]
+run = "mise generate git-pre-commit --write"
+
+[tasks.pre-commit]
+run = "./misc/hooks/pre-commit"

@@ -1,0 +1,144 @@
+version: 2
+
+project_name: rutina
+
+before:
+  hooks:
+    - go mod tidy
+    - go generate ./...
+    - go build -o ./tmp/rutina
+    - ./tmp/rutina run completions-manpages-build
+
+builds:
+  - id: rutina
+    main: .
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm
+      - arm64
+      - riscv64
+    goarm:
+      - "7"
+    ignore:
+      - goos: darwin
+        goarch: arm
+      - goos: darwin
+        goarch: riscv64
+    ldflags:
+      - "-s -w -X 'github.com/gorutina/rutina/commands.version={{ .Version }}'"
+    flags:
+      - -trimpath
+
+archives:
+  - id: rutina
+    ids:
+      - rutina
+    name_template: "rutina_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    builds_info:
+      owner: root
+      group: root
+      mtime: "{{ .CommitDate }}"      
+    files:
+      - src: readme.md
+        info:
+          owner: root
+          group: root
+          mtime: "{{ .CommitDate }}"
+      - src: LICENSE
+        info:
+          owner: root
+          group: root
+          mtime: "{{ .CommitDate }}"
+      - src: completions/*
+        info:
+          owner: root
+          group: root
+          mtime: "{{ .CommitDate }}"
+      - src: manpages/*
+        info:
+          owner: root
+          group: root
+          mtime: "{{ .CommitDate }}"
+
+changelog:
+  disable: true
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+nfpms:
+  - &nfpm-common
+    id: standard-package
+    file_name_template: "rutina_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    package_name: rutina
+    vendor: Marco Bauer
+    homepage: https://github.com/gorutina/rutina
+    description: Automate tasks and build interactive CLIs
+    license: MPL-2.0
+    formats:
+      - deb
+      - rpm
+    section: devel
+    maintainer: Marco Bauer <celsiuswr@gmail.com>
+    mtime: "{{ .CommitDate }}"
+    contents:
+      - src: ./completions/rutina.bash
+        dst: /usr/share/bash-completion/completions/rutina
+        file_info:
+          mode: 0644
+          mtime: "{{ .CommitDate }}"
+      - src: ./completions/rutina.fish
+        dst: /usr/share/fish/vendor_completions.d/rutina.fish
+        file_info:
+          mode: 0644
+          mtime: "{{ .CommitDate }}"
+      - src: ./completions/rutina.zsh
+        dst: |-
+          {{ if eq .Format "deb" -}}
+            /usr/share/zsh/vendor-completions/_rutina
+          {{- else -}}
+            /usr/share/zsh/site-functions/_rutina
+          {{- end }}
+        file_info:
+          mode: 0644
+          mtime: "{{ .CommitDate }}"
+      - src: ./manpages/rutina.1.gz
+        dst: /usr/share/man/man1/rutina.1.gz
+        file_info:
+          mode: 0644
+          mtime: "{{ .CommitDate }}"
+      - src: ./LICENSE
+        dst: /usr/share/doc/rutina/copyright
+        file_info:
+          mode: 0644
+          mtime: "{{ .CommitDate }}"
+    rpm:
+      signature:
+        key_file: "{{ .Env.GPG_KEY_FILE }}"
+
+  - <<: *nfpm-common
+    id: arch-package
+    formats:
+      - archlinux
+    archlinux:
+      packager: Marco Bauer <celsiuswr@gmail.com>
+
+signs:
+  - id: sign-arch
+    artifacts: package
+    ids:
+      - arch-package
+    signature: "${artifact}.sig"
+    cmd: gpg
+    args: ["--batch", "--yes", "--detach-sign", "--output", "${signature}", "${artifact}"]
+
+checksum:
+  extra_files:
+    - glob: ./dist/*.sig

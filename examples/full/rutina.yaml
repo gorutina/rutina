@@ -1,0 +1,78 @@
+# Optional: By default, a Rutina file does not belong to any layer.
+layer: prod
+
+namespaces:
+  subdir:
+    source: "./subdir"
+    commands: true # default
+    flatten_routines: false # default
+    vars:
+      a: <value>
+      b: <value>
+    layers: [stage, prod]
+
+META_PROPERTY_A: <value>
+SECONDARY_MESSAGE: good to see you
+
+vars:
+  a: <value>
+  b: false
+
+var_rules:
+  a:
+    type: json
+    default:
+      key: <value>
+    implicit_null: false # default
+  b:
+    type: bool
+    default: false
+
+macros:
+  sum:
+    params: [a, b]
+    compute: "a + b"
+
+  show_sum:
+    params: [a, b]
+    value: "The sum is: ${{ a + b }}"
+
+styles:
+  my_style:
+    foreground: white
+    background: blue
+    blink: false
+    bold: false
+    concealed: false
+    faint: false
+    italic: false
+    reverse: false
+    strikethrough: false
+    underscore: false
+
+routines:
+  # If you place a comment above the name of a routine, it will appear in its
+  # help text. In this case, use `rutina help run greet`.
+  greet:
+    aliases: [g, gr]
+    flags:
+      quiet:
+        type: bool
+        default: false
+        # ... same structure as in var_rules, see above
+    # Other properties, some are disabled here as they may conflict:
+    # loop: 1..3
+    # matrix:
+    #   os: [linux, mac, windows]
+    #   arch: [amd64, arm64]
+    ctx:
+      person: "John Doe"
+    if: "not flags.quiet"
+    # else: # steps
+    # rescue: # steps if something failed
+    # needs: file-absent.txt       # not run otherwise
+    # skipped_by: file-present.txt # not run otherwise
+    steps:
+      - var: Text
+        value: "Hello ${{ ctx.person }}, ${{ SECONDARY_MESSAGE }}!"
+      - print: "${{ vars.Text }}"

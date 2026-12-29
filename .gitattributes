@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.tina     linguist-language=YAML
+rutina.mod linguist-language=INI

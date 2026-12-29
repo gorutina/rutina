@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+before=$(git status --porcelain)
+mise run generate
+after=$(git status --porcelain)
+
+if [ "$before" != "$after" ]; then
+	echo "❌ Error: 'go generate' modified or created files."
+	echo "Please review the changes, stage them with 'git add', and commit again."
+	exit 1
+fi

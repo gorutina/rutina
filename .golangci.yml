@@ -1,0 +1,53 @@
+version: "2"
+linters:
+  enable:
+    - bodyclose
+    - copyloopvar
+    - goconst
+    - godot
+    - godox
+    - goprintffuncname
+    - gosec
+    - misspell
+    - nakedret
+    - nilerr
+    - noctx
+    - nolintlint
+    - prealloc
+    - predeclared
+    - revive
+    - tparallel
+    - unconvert
+    - unparam
+  settings:
+    nestif:
+      min-complexity: 1
+    revive:
+      rules:
+        - name: var-naming
+          disabled: true
+    whitespace:
+      multi-func: true
+  exclusions:
+    generated: lax
+    presets:
+      - common-false-positives
+    rules:
+      - path: (.+)\.go$
+        text: G115
+      - path: (.+)\.go$
+        text: G306
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

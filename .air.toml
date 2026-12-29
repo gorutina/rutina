@@ -1,0 +1,8 @@
+#:schema https://json.schemastore.org/any.json
+#:tombi schema.strict = false
+
+[build]
+full_bin = "tail -f /dev/null"
+include_ext = ["go", "yaml"]
+include_dir = [".", "commands", "internal"]
+exclude_regex = ["_gen.go$"]
