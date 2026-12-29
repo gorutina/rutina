@@ -1,0 +1,102 @@
+RUTINA_BIN: ./tmp/rutina
+DEFAULT_AUTHORS: Marco Bauer
+
+macros:
+  completionCmd:
+    params: [type]
+    value: '"${{ RUTINA_BIN }}" completion ${{ type }} > completions/rutina.${{ type }}'
+
+routines:
+  _get-author:
+    steps:
+      - prompt:
+          type: input
+          message: Authors for copyright note (e.g. comma-separated)
+          default: ${{ DEFAULT_AUTHORS }}
+        if: not ('AUTHORS' in $env)
+        else:
+          - compute: AUTHORS
+
+  new-action:
+    aliases: [na]
+    steps:
+      - routines._get-author:
+        var: Author
+
+      - prompt:
+          type: input
+          message: ID of the action
+        var: ID
+
+      - prompt:
+          type: input
+          message: Type name
+          default: action${{ vars.ID | pascal() }}
+        var: TypeName
+
+      - prompt:
+          type: input
+          message: Receiver name
+          default: ${{ vars.ID[:1] }}
+        var: ReceiverName
+
+      - sync:
+          src: entry::actions/action_xxx.go.tmpl
+          dest: entry::actions/action_${{ vars.ID }}.go
+          templating: true
+
+  new-command:
+    aliases: [nc]
+    steps:
+      - routines._get-author:
+        var: Author
+
+      - prompt:
+          type: input
+          message: ID of the command
+        var: ID
+
+      - prompt:
+          type: input
+          message: Variable name
+          default: ${{ vars.ID | pascal() }}
+        var: VarName
+
+      - prompt:
+          type: input
+          message: Filename
+          default: ${{ vars.ID | snake() }}.go
+
+      - sync:
+          src: entry::commands/xxx.go.tmpl
+          dest: entry::commands/${{ it }}
+          templating: true
+
+  completions-manpages-clean:
+    steps:
+      - ensure_absent: entry::completions
+      - ensure_absent: entry::manpages
+
+  completions-manpages-build:
+    steps:
+      - script:
+          code: go build -o "${{ RUTINA_BIN }}"
+
+      - steps:
+          - ensure_dir: entry::completions
+          - script:
+              code: ${{ ctx.types | map(macro('completionCmd',#)) | join('\n') }}
+            ctx:
+              types: [bash, zsh, fish]
+        skipped_by: entry::completions
+
+      - steps:
+          - ensure_dir: entry::manpages
+          - script:
+              code: ${{ RUTINA_BIN }} man | gzip -c -9 > manpages/rutina.1.gz
+        skipped_by: entry::manpages
+
+  completions-manpages-rebuild:
+    steps:
+      - routines.completions-manpages-clean:
+      - routines.completions-manpages-build:

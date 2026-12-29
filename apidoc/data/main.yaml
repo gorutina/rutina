@@ -1,0 +1,183 @@
+# Copyright (C) Marco Bauer.
+#
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+definitions:
+  common_step:
+    use: ["action_body"]
+
+  common_step.var: |-
+    Name of a local variable in which the result of this action should be stored.
+
+  action_body:
+    use: ["action_options"]
+
+  action_body.steps[*]:
+    use: ["common_step"]
+
+  action_body.defer[*]:
+    use: ["common_step"]
+
+  action_body.when[*]:
+    use: ["action_body"]
+
+  action.body.when.default[*]:
+    use: ["common_step"]
+
+  action_options.loop: |-
+    Runs this action for every item specified.
+
+    Expressions inside the action have access to the loop variable:
+
+    - loop.Index: Index of the current item.
+    - loop.Value: Value of the current item.
+    - loop.Acc: Current value collected via the reduce option if specified.
+
+  action_options.matrix: |-
+    Runs this action for each combination of items in the matrix.
+
+    Expressions inside the action have access to the matrix variable, which is a mapping of group names to each current value.
+
+  action_options.reduce: |-
+    Generates a value while looping, which will be stored in loop.Acc.
+
+    Expressions inside the option have access to the loop variable:
+
+    - loop.Index: Index of the current item.
+    - loop.Value: Value of the current item.
+    - loop.Acc: Current value collected via the reduce option if specified.
+
+  action_options.ctx: |-
+    Values merged into the ctx mapping for this action and its children.
+
+    Existing keys are kept. Keys set here overwrite them. Expressions can read the result as ctx.
+
+  action_options.if: |-
+    Condition that must be fulfilled for the action to run.
+
+  action_options.else: |-
+    Fallback when if condition is not met.
+
+  action_options.else[*]:
+    use: ["common_step"]
+
+  action_options.rescue: |-
+    Steps to run if the action did not succeed.
+
+  action_options.rescue[*]:
+    use: ["common_step"]
+
+  action_options.needs: |-
+    Glob that must match at least one path, otherwise this action is skipped.
+
+  action_options.skipped_by: |-
+    Glob that skips this action when it matches at least one path.
+
+document:
+  $.$schema: |-
+    Placeholder for custom JSON Schema URL. Using JSON Schema instead of our official language integrations is discouraged.
+
+  $.layer: |-
+    Which layer this Rutina file belongs to. If nullish, the file will always be active.
+
+  $.vars: |-
+    Values of document variables, evaluated when the file is loaded.
+
+    A variable without a rule is treated as raw. RUTINA_VAR_<name> overrides a variable that has a rule.
+
+  $.var_rules: |-
+    Rules for document variables: their type, default, and whether a missing JSON value may be null.
+  
+  $.var_rules.*.type: |-
+    How the variable value is interpreted.
+
+    One of raw, json, bool, float, float_list, int, int_list, int_dict, string, string_list, string_dict. A rule may also be this type alone, without a mapping.
+
+  $.var_rules.*.default: |-
+    Value used when the variable is not set.
+
+    It must match type. A value from vars replaces this default.
+  
+  $.var_rules.*.implicit_null: |-
+    For type json, allows the variable to be unset and therefore null.
+
+    Defaults to false. Other types must be set or have a default.
+
+  $.macros: |-
+    Macros are pure functions that can be called in any expression to compute a value:
+
+    ```c
+    macro("macro_name", param1, param2)
+    ```
+
+    See properties on an individual macro to learn more.
+
+  $.macros.*.params: |-
+    Names bound to the arguments of this macro, in order.
+
+    A name prefixed with ... collects that argument and every argument after it.
+
+  $.macros.*.value: |-
+    Value returned by this macro. Mutually exclusive with compute.
+
+    A string may contain expressions. Other YAML values are returned as written.
+
+  $.macros.*.compute: |-
+    Expression evaluated as the result of this macro. Mutually exclusive with value.
+
+    Unlike value, the whole string is one expression, not text with embedded expressions.
+
+  $.styles: |-
+    Named styles. Each entry has the same properties as the style of a print action.
+
+  $.styles.*.foreground: |-
+    Foreground color.
+
+    A basic name such as green or light_red, a hex color, or an RGB color. Append _rgb to a basic name to use its RGB value.
+
+  $.styles.*.background: |-
+    Background color, using the same notations as foreground.
+
+  $.styles.*.blink: |-
+    Whether the text blinks.
+
+  $.styles.*.bold: |-
+    Whether the text is bold.
+
+  $.styles.*.concealed: |-
+    Whether the text is hidden.
+
+  $.styles.*.faint: |-
+    Whether the text is faint.
+
+  $.styles.*.italic: |-
+    Whether the text is italic.
+
+  $.styles.*.reverse: |-
+    Whether foreground and background are swapped.
+
+  $.styles.*.strikethrough: |-
+    Whether the text is struck through.
+
+  $.styles.*.underscore: |-
+    Whether the text is underlined.
+
+  $.routines: |-
+    Named sequences of steps. Run one from the command line, or call it from a step:
+
+    ```yaml
+    - routines.name:
+        flag: value
+    ```
+
+    The mapping is passed as flags. A comment placed directly above a name is its help text.
+
+    See properties on an individual routine to learn more.
+
+  $.routines.*:
+    use: ["action_options"]
+
+  $.routines.*.steps[*]:
+    use: ["common_step"]

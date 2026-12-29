@@ -1,0 +1,44 @@
+// Copyright (C) {{ .vars.Authors }}.
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+package actions
+
+import (
+	"context"
+
+	"github.com/gorutina/rutina/rayo"
+	. "github.com/gorutina/rutina/states"
+	. "github.com/gorutina/rutina/yamldata"
+)
+
+type {{ .vars.TypeName }} struct {
+	// TODO
+}
+
+func ({{ .vars.ReceiverName }} *{{ .vars.TypeName }}) UnmarshalYAML(ctx context.Context, unmarshal func(any) error) error {
+	type A {{ .vars.TypeName }}
+	return UnmarshalFlat[any](ctx, unmarshal , "{{ .vars.ID }}", "", (*A)({{ .vars.ReceiverName }}))
+}
+
+func ({{ .vars.ReceiverName }} {{ .vars.TypeName }}) MappingOption(state *rayo.SchemaState) rayo.MappingOption {
+	return rayo.HasProp("{{ .vars.ID }}", rayo.Mapping(
+		rayo.ReflectsFieldsOn({{ .vars.ReceiverName }}, state),
+	))
+}
+
+func ({{ .vars.ReceiverName }} *{{ .vars.TypeName }}) run(state *State) (any, error) {
+	return nil, nil
+}
+
+func ({{ .vars.ReceiverName }} *{{ .vars.TypeName }}) Run(state *State) (any, error) {
+	return {{ .vars.ReceiverName }}.run(state)
+}
+
+func init() {
+	register("{{ .vars.ID }}", func() Action {
+		return &{{ .vars.TypeName }}{}
+	})
+}

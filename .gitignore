@@ -1,0 +1,10 @@
+go.work
+go.work.sum
+
+rutina*.local.yaml
+
+/bin/
+/completions/
+/dist/
+/manpages/
+/tmp/
