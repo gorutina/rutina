@@ -74,7 +74,8 @@ sudo apt install rutina
 ### Fedora, RHEL
 
 - Including: CentOS Stream, Rocky Linux, AlmaLinux
-- Excluding: Bazzite, Silverblue, Kinoite etc.; see "Atomic Linux distros" below
+- Excluding: Bazzite, Silverblue, Kinoite etc.; see "macOS and alternative Linux
+  distros" below
 
 ```bash
 # Add the Rutina RPM repository
@@ -98,7 +99,7 @@ sudo zypper install rutina
 ### Arch Linux
 
 - Including: Manjaro, EndeavourOS, CachyOS
-- Excluding: SteamOS; see "Atomic Linux distros" below
+- Excluding: SteamOS; see "macOS and alternative Linux distros" below
 
 ```bash
 # Import the Rutina signing key and trust it locally (fingerprint 943BAC4C9A22F6CEF03A12519A5DC5D9E2A5E76F)
