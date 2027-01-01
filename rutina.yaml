@@ -1,5 +1,15 @@
-RUTINA_BIN: ./tmp/rutina
 DEFAULT_AUTHORS: Marco Bauer
+
+RUTINA_BIN: ./tmp/rutina
+REPO_DIR: ${{ env("GITHUB_WORKSPACE") }}/rutina
+
+GO_NIX_TARGET_MAP:
+  darwin_amd64: x86_64-darwin
+  darwin_arm64: aarch64-darwin
+  linux_amd64: x86_64-linux
+  linux_arm: armv7l-linux
+  linux_arm64: aarch64-linux
+  linux_riscv64: riscv64-linux
 
 macros:
   completionCmd:
@@ -100,3 +110,50 @@ routines:
     steps:
       - routines.completions-manpages-clean:
       - routines.completions-manpages-build:
+
+  pin-nix-flake:
+    steps:
+      - var: Version
+        compute: env("GORELEASER_CURRENT_TAG") | trimPrefix("v")
+
+      - ensure_fragment:
+          path: "entry::flake.nix"
+          pattern: '( +)version = ".*";'
+          value: '${{ groups[1] }}version = "${{ vars.Version }}";'
+          fallback_position: eof
+
+      - read_file: "fs_root::${{ REPO_DIR }}/dist/rutina_${{ vars.Version }}_checksums.txt"
+
+      - loop: it | lines()
+        ctx:
+          Data: ${{ loop.Value | fields() }}
+        if: ctx.Data[1] endsWith ".tar.gz"
+        steps:
+          - var: Hash
+            script:
+              code: echo "${{ ctx.Data[0] }}" | xxd -r -p | base64 | tr -d '\n' > $RUTINA_OUTPUT
+
+          - var: GoTarget
+            compute: |-
+              ctx.Data[1] |
+                trimPrefix("rutina_" + vars.Version + "_") |
+                trimSuffix(".tar.gz")
+
+          - var: NixTarget
+            compute: GO_NIX_TARGET_MAP[vars.GoTarget]
+
+          - ensure_fragment:
+              path: "entry::flake.nix"
+              pattern: |-
+                ( +)target = "${{ vars.GoTarget }}";
+                ( +)hash = "sha256-.*?";
+              value: |-
+                ${{ groups[1] }}target = "${{ vars.GoTarget }}";
+                ${{ groups[2] }}hash = "sha256-${{ vars.Hash }}";
+              fallback_position: after_fallback_pattern
+              fallback_pattern: --unmatched--
+
+      - print:
+          content: "Nix flake update successful."
+          style:
+            foreground: green

@@ -21,7 +21,8 @@ on infrastructure level. See [Actions](#actions) below.
   - [Fedora, RHEL](#installation--fedora-rhel)
   - [openSUSE](#installation--opensuse)
   - [Arch Linux](#installation--arch-linux)
-  - [macOS and alternative Linux distros](#installation--macos-and-alternative-linux-distros)
+  - [Nix](#installation--nix)
+  - [Bash script](#installation--bash-script)
   - [From source](#installation--from-source)
 - [Editor setup](#editor-setup)
   - [Neovim](#editor-setup--neovim)
@@ -118,8 +119,7 @@ sudo apt install rutina
 ### Fedora, RHEL
 
 - Including: CentOS Stream, Rocky Linux, AlmaLinux
-- Excluding: Bazzite, Silverblue, Kinoite etc.; see "macOS and alternative Linux
-  distros" below
+- Excluding: Bazzite, Silverblue, Kinoite etc.; see "Bash script" below
 
 ```bash
 # Add the Rutina RPM repository
@@ -145,7 +145,7 @@ sudo zypper install rutina
 ### Arch Linux
 
 - Including: Manjaro, EndeavourOS, CachyOS
-- Excluding: SteamOS; see "macOS and alternative Linux distros" below
+- Excluding: SteamOS; see "Bash script" below
 
 ```bash
 # Import the Rutina signing key and trust it locally (fingerprint 943BAC4C9A22F6CEF03A12519A5DC5D9E2A5E76F)
@@ -166,10 +166,33 @@ fi
 sudo pacman -Syu rutina
 ```
 
-<a id="installation--macos-and-alternative-linux-distros"></a>
-### macOS and alternative Linux distros
+<a id="installation--nix"></a>
+### Nix
 
-- For instance: macOS, Bazzite, Silverblue, Kinoite, SteamOS
+With a Nix profile:
+
+```bash
+nix profile add github:gorutina/rutina
+```
+
+Alternatively, add this to your flake.nix:
+
+```nix
+inputs.rutina.url = "github:gorutina/rutina";
+```
+
+Followed by adding this to your packages:
+
+```nix
+inputs.rutina.packages.${system}.default
+```
+
+<a id="installation--bash-script"></a>
+### Bash script
+
+- Can be handy in simple scenarios and on platforms such as macOS, Bazzite,
+  Silverblue, Kinoite, SteamOS.
+- However, consider one of the package or tool managers mentioned above.
 
 ```bash
 curl -fsSL https://getrutina.vercel.app/install.sh | SHELL="$0" bash

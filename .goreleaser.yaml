@@ -79,7 +79,7 @@ nfpms:
     file_name_template: "rutina_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     package_name: rutina
     vendor: Marco Bauer
-    homepage: https://github.com/gorutina/rutina
+    homepage: https://getrutina.vercel.app
     description: Automate tasks and build interactive CLIs
     license: MPL-2.0
     formats:
